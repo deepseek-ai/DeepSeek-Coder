@@ -17,8 +17,18 @@ def entry_point(
     Evaluates the functional correctness of generated samples, and writes
     results to f"{sample_file}_results.jsonl.gz"
     """
-    k = list(map(int, k.split(",")))
-    results = evaluate_functional_correctness(sample_file, k, n_workers, timeout, problem_file, is_mbpp)
+    if isinstance(k, str):
+        k = k.split(",")
+    elif isinstance(k, int):
+        k = [k]
+    results = evaluate_functional_correctness(
+        input_file=sample_file,
+        k=list(map(int, k)),
+        n_workers=n_workers,
+        timeout=timeout,
+        problem_file=problem_file,
+        is_mbpp=is_mbpp,
+    )
     print(results)
 
 
