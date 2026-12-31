@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from threading import Thread
 from typing import Iterator
 
@@ -44,8 +45,8 @@ def generate(
     conversation = []
     if system_prompt:
         conversation.append({"role": "system", "content": system_prompt})
-    for user, assistant in chat_history:
-        conversation.extend([{"role": "user", "content": user}, {"role": "assistant", "content": assistant}])
+    for entry in chat_history:
+        conversation.append({"role": entry["role"], "content": entry["content"]})
     conversation.append({"role": "user", "content": message})
 
     input_ids = tokenizer.apply_chat_template(conversation, return_tensors="pt", add_generation_prompt=True)
@@ -75,6 +76,7 @@ def generate(
 
 chat_interface = gr.ChatInterface(
     fn=generate,
+    type="messages",
     additional_inputs=[
         gr.Textbox(label="System prompt", lines=6),
         gr.Slider(
@@ -121,9 +123,9 @@ chat_interface = gr.ChatInterface(
     ],
 )
 
-with gr.Blocks(css="style.css") as demo:
+with gr.Blocks(css_paths=Path(__file__).with_name("style.css")) as demo:
     gr.Markdown(DESCRIPTION)
     chat_interface.render()
 
 if __name__ == "__main__":
-    demo.queue().launch(share=True)
+    demo.queue().launch(share=False)
